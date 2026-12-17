@@ -1,7 +1,7 @@
 # Descriptif Numérique — Arsène Gaby Mbabeh Meye
 
 CV en ligne interactif, construit avec **Streamlit** : profil, compétences,
-projets data et contact, dans un style moderne, clair, esprit data/tech.
+projets data et contact, dans un thème blanc et vert clair, motifs animés en arrière-plan.
 
 ## Profil
 
@@ -40,7 +40,7 @@ streamlit run app.py
 app.py                  # le site (accueil, compétences, projets, contact)
 requirements.txt        # dépendances (streamlit)
 assets/
-  style.css             # thème moderne clair data/tech, fond animé discret
+  style.css             # thème blanc + vert clair, grille/nœuds/courbes animés
   photo.jpg             # photo de profil (petite, en haut de page)
   CV_Arsene_Mbabeh_Meye.pdf
   schema_bdd.png        # modèle en constellation du projet SYDESL

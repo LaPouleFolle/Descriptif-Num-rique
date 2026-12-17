@@ -9,6 +9,7 @@ import base64
 import os
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Arsène Gaby Mbabeh Meye — Data Analyst & BI",
@@ -26,6 +27,89 @@ def load_css() -> None:
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 
+def animated_background() -> None:
+    """Motifs animés VRAIMENT visibles en arrière-plan (blanc + vert clair).
+
+    Trois couches, toutes en position fixe, pointer-events:none, z-index 0
+    (le contenu Streamlit reste au-dessus) :
+    1. Halos verts flottants + courbes SVG en pointillés qui défilent (CSS).
+    2. Canvas JS plein écran : nœuds verts reliés par des lignes, en dérive
+       lente — injecté dans le document parent via components.html.
+    3. Grille verte qui défile + vagues en bas de page (style.css).
+    Respecte prefers-reduced-motion.
+    """
+    st.markdown(
+        """
+        <div class="bg-blob b1"></div><div class="bg-blob b2"></div>
+        <div class="bg-blob b3"></div>
+        <svg class="bg-curves" viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <path d="M-40,180 C260,60 520,300 820,180 S1280,80 1500,200"/>
+          <path d="M-40,520 C300,400 560,640 880,520 S1300,420 1500,540"/>
+          <path d="M-40,780 C280,680 600,860 920,760 S1320,680 1500,800"/>
+        </svg>
+        """,
+        unsafe_allow_html=True,
+    )
+    components.html(
+        """
+        <script>
+        (function () {
+          const doc = window.parent.document;
+          if (doc.getElementById('bg-nodes-canvas')) return;
+          const cv = doc.createElement('canvas');
+          cv.id = 'bg-nodes-canvas';
+          cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;' +
+            'pointer-events:none;z-index:0;opacity:.85';
+          doc.body.prepend(cv);
+          const ctx = cv.getContext('2d');
+          const reduced = window.parent.matchMedia(
+            '(prefers-reduced-motion: reduce)').matches;
+          let W, H, pts = [];
+          function resize() {
+            W = cv.width = window.parent.innerWidth;
+            H = cv.height = window.parent.innerHeight;
+            const n = Math.min(70, Math.floor(W * H / 26000));
+            pts = Array.from({length: n}, () => ({
+              x: Math.random() * W, y: Math.random() * H,
+              vx: (Math.random() - .5) * .45, vy: (Math.random() - .5) * .45,
+              r: 1.6 + Math.random() * 2.4
+            }));
+          }
+          function frame() {
+            ctx.clearRect(0, 0, W, H);
+            for (const p of pts) {
+              p.x += p.vx; p.y += p.vy;
+              if (p.x < 0 || p.x > W) p.vx *= -1;
+              if (p.y < 0 || p.y > H) p.vy *= -1;
+            }
+            for (let i = 0; i < pts.length; i++) {
+              for (let j = i + 1; j < pts.length; j++) {
+                const a = pts[i], b = pts[j];
+                const d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (d < 150) {
+                  ctx.strokeStyle = 'rgba(34,163,90,' +
+                    (0.34 * (1 - d / 150)).toFixed(3) + ')';
+                  ctx.lineWidth = 1.2;
+                  ctx.beginPath(); ctx.moveTo(a.x, a.y);
+                  ctx.lineTo(b.x, b.y); ctx.stroke();
+                }
+              }
+            }
+            for (const p of pts) {
+              ctx.fillStyle = 'rgba(23,114,69,.55)';
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+            }
+            if (!reduced) requestAnimationFrame(frame);
+          }
+          window.parent.addEventListener('resize', resize);
+          resize(); frame();
+        })();
+        </script>
+        """,
+        height=0,
+    )
+
+
 def photo_data_uri() -> str | None:
     """Petite photo de profil (en haut, jamais en plein milieu)."""
     path = os.path.join(ASSETS, "photo.jpg")
@@ -36,6 +120,7 @@ def photo_data_uri() -> str | None:
 
 
 load_css()
+animated_background()
 
 # ============================== ACCUEIL ==============================
 photo = photo_data_uri()
@@ -111,25 +196,25 @@ st.markdown(
     <p class="sub">De la donnée brute au tableau de bord décisionnel :
     architecture, traitement, restitution et vulgarisation auprès des métiers.</p>
     <div class="cards">
-      <div class="card"><div class="icon i-blue shape-grid"><span class="glyph"></span></div>
+      <div class="card"><div class="icon i-green1 shape-grid"><span class="glyph"></span></div>
         <h3>Bases de données &amp; architecture</h3><ul>
           <li><b>SQL avancé :</b> PostgreSQL, Oracle, Sybase</li>
           <li><b>Modélisation :</b> data warehouse, constellation, étoile</li>
           <li><b>Traitement :</b> ETL, nettoyage, harmonisation de sources hétérogènes</li>
         </ul></div>
-      <div class="card"><div class="icon i-teal shape-bars"><span class="glyph"></span></div>
+      <div class="card"><div class="icon i-green2 shape-bars"><span class="glyph"></span></div>
         <h3>Business Intelligence &amp; dataviz</h3><ul>
           <li><b>Open source :</b> Apache Superset</li>
           <li><b>Propriétaires :</b> Power BI, Tableau, SAS Visual Analytics</li>
           <li><b>Restitution :</b> dashboards dynamiques, KPI, reporting Excel</li>
         </ul></div>
-      <div class="card"><div class="icon i-violet shape-curve"><span class="glyph"></span></div>
+      <div class="card"><div class="icon i-green3 shape-curve"><span class="glyph"></span></div>
         <h3>Programmation &amp; outils</h3><ul>
           <li><b>Python :</b> Pandas, NumPy, Matplotlib, Streamlit</li>
           <li><b>Écosystème SAS :</b> SAS Viya</li>
           <li><b>Autres :</b> R, HTML, CSS, PHP · Git/GitHub · Onyxia</li>
         </ul></div>
-      <div class="card"><div class="icon i-cyan shape-points"><span class="glyph"></span></div>
+      <div class="card"><div class="icon i-green4 shape-points"><span class="glyph"></span></div>
         <h3>Méthodologie &amp; pilotage</h3><ul>
           <li>Statistiques descriptives, inférentielles, régressions</li>
           <li>Gouvernance des données &amp; contrôles qualité</li>
@@ -180,27 +265,27 @@ with col2:
 
 # =============================== PROJETS ===============================
 PROJETS = [
-    ("shape-grid", "i-blue", "Business Intelligence au SYDESL",
+    ("shape-grid", "i-green1", "Business Intelligence au SYDESL",
      "Solution décisionnelle pour les tableaux de bord communaux : data "
      "warehouse en constellation sous PostgreSQL, consolidation Oracle "
      "(foreign tables) et fichiers Enedis, restitution Apache Superset.",
      ["PostgreSQL", "Oracle", "Superset", "ETL"],
      "https://github.com/LaPouleFolle/Descriptif-Num-rique"),
-    ("shape-curve", "i-violet", "Analyse de survie des dirigeants politiques",
+    ("shape-curve", "i-green3", "Analyse de survie des dirigeants politiques",
      "Durée de maintien au pouvoir et facteurs qui accélèrent la chute des "
      "dirigeants, avec un focus sur l'Afrique depuis les indépendances : "
      "Kaplan-Meier, test du log-rank, modèle de Cox et risques concurrents "
      "sur données censurées.",
      ["R", "Quarto", "Kaplan-Meier", "Modèle de Cox"],
      "https://github.com/LaPouleFolle/projet-analyse-survie"),
-    ("shape-bars", "i-teal", "Reporting automatisé Vélib' Métropole",
+    ("shape-bars", "i-green2", "Reporting automatisé Vélib' Métropole",
      "Système de reporting Python + Excel sur les 1 511 stations Vélib' "
      "(données Paris Open Data) : part de vélos électriques vs mécaniques, "
      "disponibilité et taux d'occupation par commune, dashboard d'aide à "
      "la décision.",
      ["Python", "Open data", "Excel", "Automatisation"],
      "https://github.com/LaPouleFolle/reporting_velib"),
-    ("shape-points", "i-cyan", "Interface CODM — communauté gabonaise",
+    ("shape-points", "i-green4", "Interface CODM — communauté gabonaise",
      "Interface pensée pour la communauté gabonaise de Call of Duty Mobile, "
      "pour accompagner la progression et le « level up » des joueurs.",
      ["Python", "Interface", "Communauté"],
@@ -246,7 +331,7 @@ st.markdown(
     </div>
     <div class="footer">
       <span>© 2026 Arsène Gaby Mbabeh Meye — Data Analyst &amp; BI</span>
-      <span>Site Streamlit · style moderne clair data/tech</span>
+      <span>Site Streamlit · thème blanc et vert clair, fond animé</span>
     </div>
     """,
     unsafe_allow_html=True,
